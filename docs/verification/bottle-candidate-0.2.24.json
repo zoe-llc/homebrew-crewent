@@ -1,0 +1,17 @@
+{
+  "schema": "crewent.homebrew-bottle-candidate/v1",
+  "version": "0.2.24",
+  "sourceSha": "e9c89b81dc198a359eb3fb15cc7e9788c5070fab",
+  "authorizationSha": "9efe393c10e61d1c8f13cffee12ee634bd6f2365",
+  "artifactSha256": "d94104fcb4ae67adacfa930f3254dbd8affcae0c80d0d277e207b1ef18174b90",
+  "manifestSha256": "8ec921d656961d3d7885bce8cb8270fca96e15ad13856fbbb8a385754583730e",
+  "sourceFormulaSha256": "9fbf3c22bf25ba32580b744de54caf2f4f9868ac96045555cecc5434b01fb81a",
+  "candidateFormulaSha256": "3f1ddf70890e3f5d88f0015ca10b82d9ec235493950af863ee3792c9546d9226",
+  "bottleMatrixSha256": "21a339cbe575a890215eff411e3865c0e77843df5212fd9571270aa4c3240525",
+  "bottleRunId": "49313600040",
+  "bottleRunAttempt": 1,
+  "automationWorkflowSha": "ab1fb2968c3f002e2166fe1c3ed4922aee5fed6e",
+  "workflowPath": ".github/workflows/bottle.yml",
+  "workflowEvent": "workflow_dispatch",
+  "workflowBranch": "main"
+}
