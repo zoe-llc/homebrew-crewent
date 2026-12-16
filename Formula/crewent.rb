@@ -7,15 +7,15 @@ require "shellwords"
 class Crewent < Formula
   desc "Internal CLI distribution"
   homepage "https://github.com/zoe-llc/crewent"
-  url "https://github.com/zoe-llc/crewent/releases/download/cli-v0.2.26/crewent-cli-0.2.26.tgz"
-  sha256 "6581989b381a4ebbfc1f40270f55a09858784c8d1ee532ad6537c828e1d56bdd"
+  url "https://github.com/zoe-llc/crewent/releases/download/cli-v0.2.27/crewent-cli-0.2.27.tgz"
+  sha256 "79ba5968ea7ed16281691937f74cd6b14b1bea5fac9b42c55a740630bd8b8773"
   license :cannot_represent
 
   bottle do
     root_url "https://ghcr.io/v2/zoe-llc/crewent"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "11fbdb3b7b2d8fc903e4089921b7a25b13cd9818c8e746ab6e06904767fec8b5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d00baf5d625fb38445233fb4a3b15caf4907273835938b7ce92684b0b0318505"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4106b1b3ae4a652ecb941d08eda55a13d4d8bce37581c6f16ce8fc87592c1db5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6bd9fd4d9b8948e5a23eb75e058609e29978bd85ab0622f6a6176c14b0128145"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "638466eb6cf761edfc14d7b416d5af919e8bb132ad3cb4f0e52794c88503dde8"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "62caaea9b666080fbaa375791b9dcc86df5f182d5f7fcd5ada6bd67f3c9f58d0"
   end
 
   depends_on "node@22"
