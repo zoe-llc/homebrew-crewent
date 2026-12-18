@@ -31,9 +31,26 @@ module PublicTap
       distribution-canary
       activation-authorization
     ].freeze
+    VERSIONED_EVIDENCE_STEM = "versioned-bottle"
+    VERSIONED_FILENAME = /\Acrewent@(?<version>(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))\.rb\z/
+    VERSIONED_BOTTLE_SCHEMA = "crewent.homebrew-versioned-bottle/v1"
+    VERSIONED_DIGEST_SCHEMA = "crewent.homebrew-versioned-bottle-digest/v1"
+    VERSIONED_CANARY_SCHEMA = "crewent.homebrew-versioned-canary-receipt/v1"
+    VERSIONED_CANARY_TARGETS = %w[linux-arm64 linux-x86_64 macos-arm64].freeze
+    VERSIONED_TAG_TO_TARGET = {
+      "arm64_sequoia" => "macos-arm64",
+      "arm64_linux" => "linux-arm64",
+      "x86_64_linux" => "linux-x86_64"
+    }.freeze
+    VERSIONED_BOTTLE_ROOT = "https://ghcr.io/v2/zoe-llc/crewent"
     SENSITIVE = /secret-sentinel|bearer\s|cookie=|_authtoken|-----BEGIN .*PRIVATE KEY-----/i
 
     def verify!(root:)
+      verify_stable!(root: root)
+      verify_versioned_formulas!(root: root)
+    end
+
+    def verify_stable!(root:)
       root = Pathname(root)
       formula_path = root.join("Formula", "crewent.rb")
       verification_root = root.join("docs", "verification")
@@ -43,6 +60,28 @@ module PublicTap
         verify_disabled!(source, verification_root)
       else
         verify_activated!(source, formula_path, verification_root)
+      end
+    end
+
+    def verify_versioned_formulas!(root:)
+      root = Pathname(root)
+      formula_dir = root.join("Formula")
+      verification_root = root.join("docs", "verification")
+
+      Dir.glob(formula_dir.join("crewent@*.rb").to_s).sort.each do |path_str|
+        path = Pathname(path_str)
+        file_version = extract_versioned_filename!(path.basename.to_s)
+        source = read_file(path)
+        fail!("versioned Formula must be installable and must not declare disable!") if source.match?(/^\s*disable!/m)
+
+        verify_versioned_activated!(source, path, verification_root, file_version: file_version)
+      end
+
+      Dir.glob(verification_root.join("#{VERSIONED_EVIDENCE_STEM}-*.json").to_s).sort.each do |evidence_path|
+        path = Pathname(evidence_path)
+        version = path.basename(".json").to_s.delete_prefix("#{VERSIONED_EVIDENCE_STEM}-")
+        expected = formula_dir.join("crewent@#{version}.rb")
+        fail!("versioned evidence #{path.basename} has no matching Formula") unless expected.file?
       end
     end
 
@@ -160,6 +199,115 @@ module PublicTap
       targets.each do |target|
         equal!(target.fetch("status"), "PASS", "distribution-canary target status")
       end
+    end
+
+    def extract_versioned_filename!(basename)
+      match = basename.match(VERSIONED_FILENAME)
+      fail!("versioned Formula filename must be crewent@<SemVer>.rb") unless match
+      version = match[:version]
+      fail!("versioned Formula version must not be a placeholder") if version == "0.0.0"
+      version
+    end
+
+    def versioned_class_name(version)
+      "CrewentAT#{version.delete(".")}"
+    end
+
+    def versioned_registry_image(version)
+      "crewent/#{version}"
+    end
+
+    def versioned_blob_url(version, digest)
+      "#{VERSIONED_BOTTLE_ROOT}/#{versioned_registry_image(version)}/blobs/sha256:#{digest}"
+    end
+
+    def verify_versioned_activated!(source, formula_path, verification_root, file_version:)
+      verify_versioned_structure!(source, file_version: file_version)
+
+      url_version = extract_version!(source)
+      fail!("versioned Formula filename version must match immutable source url version") unless url_version == file_version
+
+      if source.match?(%r{root_url\s+"https://ghcr\.io/v2/zoe-llc/crewent/crewent/})
+        fail!("versioned Formula root_url must not embed the registry image path; Homebrew appends image_formula_name")
+      end
+      fail!("versioned Formula must use the shared GHCR bottle root_url") unless source.include?(BOTTLE_ROOT_URL)
+
+      artifact_sha256 = extract_url_sha256!(source)
+      formula_sha256 = Digest::SHA256.file(formula_path).hexdigest
+      bottle_digests = extract_bottle_digests!(source)
+
+      evidence = read_json(verification_root.join("#{VERSIONED_EVIDENCE_STEM}-#{file_version}.json"))
+      verify_versioned_bottle_evidence!(
+        evidence,
+        version: file_version,
+        artifact_sha256: artifact_sha256,
+        formula_sha256: formula_sha256,
+        bottle_digests: bottle_digests
+      )
+    end
+
+    def verify_versioned_structure!(source, file_version:)
+      expected_class = versioned_class_name(file_version)
+      fail!("versioned Formula class must be #{expected_class}") unless source.match?(/^class #{Regexp.escape(expected_class)} < Formula$/m)
+      fail!("versioned Formula must be keg-only for side-by-side installs") unless source.match?(/^\s*keg_only\s+:versioned_formula\s*$/m)
+      fail!("versioned Formula must disable consumer source fallback") unless source.include?('ENV["HOMEBREW_CLI_DISTRIBUTION_BOTTLE_BUILD"] != "1"')
+      fail!("versioned Formula must reject consumer source fallback") unless source.include?('odie "Prebuilt bottle required; consumer source fallback is disabled"')
+    end
+
+    def verify_versioned_bottle_evidence!(value, version:, artifact_sha256:, formula_sha256:, bottle_digests:)
+      require_schema!(value, VERSIONED_BOTTLE_SCHEMA)
+      equal!(value.fetch("version"), version, "versioned-bottle.version")
+      equal!(value.fetch("artifactSha256"), artifact_sha256, "versioned-bottle.artifactSha256")
+      equal!(value.fetch("formulaSha256"), formula_sha256, "versioned-bottle.formulaSha256")
+      source_sha = pattern!(value.fetch("sourceSha"), COMMIT, "versioned-bottle.sourceSha")
+      pattern!(value.fetch("authorizationSha"), COMMIT, "versioned-bottle.authorizationSha")
+      pattern!(value.fetch("manifestSha256"), SHA256, "versioned-bottle.manifestSha256")
+      candidate_head_sha = pattern!(value.fetch("candidateHeadSha"), COMMIT, "versioned-bottle.candidateHeadSha")
+      fail!("versioned-bottle candidateHeadSha must be the Tap candidate commit, not the release source commit") if candidate_head_sha == source_sha
+
+      equal!(value.fetch("tapRepository"), "zoe-llc/homebrew-crewent", "versioned-bottle.tapRepository")
+      equal!(value.fetch("qualifiedFormula"), "zoe-llc/crewent/crewent@#{version}", "versioned-bottle.qualifiedFormula")
+      equal!(value.fetch("bottleRoot"), VERSIONED_BOTTLE_ROOT, "versioned-bottle.bottleRoot")
+      equal!(value.fetch("registryImage"), versioned_registry_image(version), "versioned-bottle.registryImage")
+
+      bottles = value.fetch("bottles")
+      fail!("versioned-bottle must contain exactly three bottle digests") unless bottles.is_a?(Array) && bottles.length == 3
+
+      observed_tags = {}
+      observed_targets = []
+      bottles.each do |entry|
+        require_schema!(entry, VERSIONED_DIGEST_SCHEMA)
+        equal!(entry.fetch("status"), "PASS", "versioned-bottle digest status")
+        tag = entry.fetch("tag")
+        digest = entry.fetch("sha256")
+        pattern!(digest, SHA256, "versioned-bottle digest sha256")
+        expected_target = VERSIONED_TAG_TO_TARGET.fetch(tag) do
+          fail!("versioned-bottle digest tag #{tag} is unknown")
+        end
+        equal!(entry.fetch("target"), expected_target, "versioned-bottle digest target for #{tag}")
+        equal!(entry.fetch("blobUrl"), versioned_blob_url(version, digest), "versioned-bottle digest blobUrl for #{tag}")
+        observed_tags[tag] = digest
+        observed_targets << expected_target
+        equal!(bottle_digests.fetch(tag), digest, "versioned Formula bottle digest for #{tag}")
+      end
+      fail!("versioned Formula bottle tags must match versioned evidence") unless observed_tags.keys.sort == bottle_digests.keys.sort
+      fail!("versioned-bottle digest targets must cover all three install platforms") unless observed_targets.sort == VERSIONED_CANARY_TARGETS.sort
+
+      canaries = value.fetch("canaries")
+      fail!("versioned-bottle must contain exactly three anonymous canary PASS receipts") unless canaries.is_a?(Array) && canaries.length == 3
+
+      canary_targets = []
+      canaries.each do |entry|
+        require_schema!(entry, VERSIONED_CANARY_SCHEMA)
+        equal!(entry.fetch("status"), "PASS", "versioned-bottle canary status")
+        target = entry.fetch("target")
+        fail!("versioned-bottle canary target is unknown") unless VERSIONED_CANARY_TARGETS.include?(target)
+        equal!(entry.fetch("candidateHeadSha"), candidate_head_sha, "versioned-bottle canary candidateHeadSha")
+        equal!(entry.fetch("formulaSha256"), formula_sha256, "versioned-bottle canary formulaSha256")
+        equal!(entry.fetch("sourceSha"), source_sha, "versioned-bottle canary sourceSha")
+        canary_targets << target
+      end
+      fail!("versioned-bottle canary targets must cover all three install platforms") unless canary_targets.sort == VERSIONED_CANARY_TARGETS.sort
     end
 
     def verify_activation_authorization!(value, candidate:)

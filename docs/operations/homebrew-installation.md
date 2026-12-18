@@ -20,6 +20,18 @@ Homebrew は public Tap `zoe-llc/homebrew-crewent` と public GHCR package `ghcr
 
 Intel macOS と Windows は未対応。
 
+## 版を指定してインストールする
+
+配布済みの版は `crewent@<version>` で指定できる。たとえば 0.2.27 を指定する。
+
+```sh
+brew install zoe-llc/crewent/crewent@0.2.27
+"$(brew --prefix zoe-llc/crewent/crewent@0.2.27)/bin/crewent" --version
+```
+
+通常版をインストールしている端末でも、上の prefix を指定すると 0.2.27 を実行できる。
+利用できる版は [Tap の Formula 一覧](../../Formula) で確認できる。
+
 ## Short name
 
 Tap を一度登録した環境では、bare Formula name を使える。
