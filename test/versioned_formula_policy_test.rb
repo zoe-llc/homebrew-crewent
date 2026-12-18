@@ -119,7 +119,7 @@ class VersionedFormulaPolicyTest < Minitest::Test
     end
   end
 
-  def test_versioned_formula_rejects_doubled_registry_root_url
+  def test_versioned_formula_rejects_a_different_bottle_root_url
     Dir.mktmpdir do |tmpdir|
       root = Pathname(tmpdir)
       write_versioned_formula(
@@ -130,7 +130,7 @@ class VersionedFormulaPolicyTest < Minitest::Test
       error = assert_raises(PublicTap::FormulaActivationPolicyError) do
         PublicTap::FormulaActivationPolicy.verify_versioned_formulas!(root: root)
       end
-      assert_match(/must not embed the registry image path/, error.message)
+      assert_match(/must declare the exact HTTPS bottle root_url/, error.message)
     end
   end
 
@@ -142,7 +142,7 @@ class VersionedFormulaPolicyTest < Minitest::Test
     keg_only: true,
     include_source_guard: true,
     url_version: VERSION,
-    bottle_root: 'root_url "https://ghcr.io/v2/zoe-llc/crewent"'
+    bottle_root: 'root_url "https://bottles.crewent.app"'
   )
     root.join("Formula").mkpath
     path = root.join("Formula", "crewent@#{VERSION}.rb")
@@ -193,15 +193,14 @@ class VersionedFormulaPolicyTest < Minitest::Test
       "candidateHeadSha" => candidate_head_sha,
       "tapRepository" => "zoe-llc/homebrew-crewent",
       "qualifiedFormula" => "zoe-llc/crewent/crewent@#{VERSION}",
-      "bottleRoot" => "https://ghcr.io/v2/zoe-llc/crewent",
-      "registryImage" => "crewent/#{VERSION}",
+      "bottleRoot" => "https://bottles.crewent.app",
       "bottles" => BOTTLE_DIGESTS.map do |tag, digest|
         {
           "schema" => "crewent.homebrew-versioned-bottle-digest/v1",
           "tag" => tag,
           "target" => TAG_TO_TARGET.fetch(tag),
           "sha256" => digest,
-          "blobUrl" => "https://ghcr.io/v2/zoe-llc/crewent/crewent/#{VERSION}/blobs/sha256:#{digest}",
+          "blobUrl" => "https://bottles.crewent.app/crewent%40#{VERSION}-#{VERSION}.#{tag}.bottle.tar.gz",
           "status" => "PASS"
         }
       end,

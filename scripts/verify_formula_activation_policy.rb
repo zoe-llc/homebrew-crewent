@@ -42,7 +42,7 @@ module PublicTap
       "arm64_linux" => "linux-arm64",
       "x86_64_linux" => "linux-x86_64"
     }.freeze
-    VERSIONED_BOTTLE_ROOT = "https://ghcr.io/v2/zoe-llc/crewent"
+    VERSIONED_BOTTLE_ROOT = "https://bottles.crewent.app"
     SENSITIVE = /secret-sentinel|bearer\s|cookie=|_authtoken|-----BEGIN .*PRIVATE KEY-----/i
 
     def verify!(root:)
@@ -213,12 +213,8 @@ module PublicTap
       "CrewentAT#{version.delete(".")}"
     end
 
-    def versioned_registry_image(version)
-      "crewent/#{version}"
-    end
-
-    def versioned_blob_url(version, digest)
-      "#{VERSIONED_BOTTLE_ROOT}/#{versioned_registry_image(version)}/blobs/sha256:#{digest}"
+    def versioned_blob_url(version, tag)
+      "#{VERSIONED_BOTTLE_ROOT}/crewent%40#{version}-#{version}.#{tag}.bottle.tar.gz"
     end
 
     def verify_versioned_activated!(source, formula_path, verification_root, file_version:)
@@ -227,10 +223,8 @@ module PublicTap
       url_version = extract_version!(source)
       fail!("versioned Formula filename version must match immutable source url version") unless url_version == file_version
 
-      if source.match?(%r{root_url\s+"https://ghcr\.io/v2/zoe-llc/crewent/crewent/})
-        fail!("versioned Formula root_url must not embed the registry image path; Homebrew appends image_formula_name")
-      end
-      fail!("versioned Formula must use the shared GHCR bottle root_url") unless source.include?(BOTTLE_ROOT_URL)
+      roots = source.scan(/^\s*root_url\s+"([^"]+)"\s*$/).flatten
+      fail!("versioned Formula must declare the exact HTTPS bottle root_url") unless roots == [VERSIONED_BOTTLE_ROOT]
 
       artifact_sha256 = extract_url_sha256!(source)
       formula_sha256 = Digest::SHA256.file(formula_path).hexdigest
@@ -268,7 +262,6 @@ module PublicTap
       equal!(value.fetch("tapRepository"), "zoe-llc/homebrew-crewent", "versioned-bottle.tapRepository")
       equal!(value.fetch("qualifiedFormula"), "zoe-llc/crewent/crewent@#{version}", "versioned-bottle.qualifiedFormula")
       equal!(value.fetch("bottleRoot"), VERSIONED_BOTTLE_ROOT, "versioned-bottle.bottleRoot")
-      equal!(value.fetch("registryImage"), versioned_registry_image(version), "versioned-bottle.registryImage")
 
       bottles = value.fetch("bottles")
       fail!("versioned-bottle must contain exactly three bottle digests") unless bottles.is_a?(Array) && bottles.length == 3
@@ -285,7 +278,7 @@ module PublicTap
           fail!("versioned-bottle digest tag #{tag} is unknown")
         end
         equal!(entry.fetch("target"), expected_target, "versioned-bottle digest target for #{tag}")
-        equal!(entry.fetch("blobUrl"), versioned_blob_url(version, digest), "versioned-bottle digest blobUrl for #{tag}")
+        equal!(entry.fetch("blobUrl"), versioned_blob_url(version, tag), "versioned-bottle digest blobUrl for #{tag}")
         observed_tags[tag] = digest
         observed_targets << expected_target
         equal!(bottle_digests.fetch(tag), digest, "versioned Formula bottle digest for #{tag}")
