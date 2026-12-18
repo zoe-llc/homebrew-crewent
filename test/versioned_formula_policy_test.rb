@@ -142,7 +142,7 @@ class VersionedFormulaPolicyTest < Minitest::Test
     keg_only: true,
     include_source_guard: true,
     url_version: VERSION,
-    bottle_root: 'root_url "https://bottles.crewent.app"'
+    bottle_root: 'root_url "https://crewent-homebrew-bottles.kaz-083.workers.dev"'
   )
     root.join("Formula").mkpath
     path = root.join("Formula", "crewent@#{VERSION}.rb")
@@ -193,14 +193,14 @@ class VersionedFormulaPolicyTest < Minitest::Test
       "candidateHeadSha" => candidate_head_sha,
       "tapRepository" => "zoe-llc/homebrew-crewent",
       "qualifiedFormula" => "zoe-llc/crewent/crewent@#{VERSION}",
-      "bottleRoot" => "https://bottles.crewent.app",
+      "bottleRoot" => "https://crewent-homebrew-bottles.kaz-083.workers.dev",
       "bottles" => BOTTLE_DIGESTS.map do |tag, digest|
         {
           "schema" => "crewent.homebrew-versioned-bottle-digest/v1",
           "tag" => tag,
           "target" => TAG_TO_TARGET.fetch(tag),
           "sha256" => digest,
-          "blobUrl" => "https://bottles.crewent.app/crewent%40#{VERSION}-#{VERSION}.#{tag}.bottle.tar.gz",
+          "blobUrl" => "https://crewent-homebrew-bottles.kaz-083.workers.dev/crewent%40#{VERSION}-#{VERSION}.#{tag}.bottle.tar.gz",
           "status" => "PASS"
         }
       end,
