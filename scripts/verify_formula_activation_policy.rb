@@ -42,7 +42,7 @@ module PublicTap
       "arm64_linux" => "linux-arm64",
       "x86_64_linux" => "linux-x86_64"
     }.freeze
-    VERSIONED_BOTTLE_ROOT = "https://bottles.crewent.app"
+    VERSIONED_BOTTLE_ROOT = "https://crewent-homebrew-bottles.kaz-083.workers.dev"
     SENSITIVE = /secret-sentinel|bearer\s|cookie=|_authtoken|-----BEGIN .*PRIVATE KEY-----/i
 
     def verify!(root:)
