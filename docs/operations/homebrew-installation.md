@@ -10,7 +10,7 @@ crewent --version
 crewent --help
 ```
 
-Homebrew は public Tap `zoe-llc/homebrew-crewent` と public GHCR package `ghcr.io/zoe-llc/crewent/crewent` を利用する。stable version は `0.1.1`。
+Homebrew は public Tap `zoe-llc/homebrew-crewent` と public GHCR package `ghcr.io/zoe-llc/crewent/crewent` を利用する。現在の安定版は [通常版の Formula](../../Formula/crewent.rb) で確認できる。
 
 対応 target:
 
