@@ -7,8 +7,14 @@ class FormulaPolicyTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   FORMULA = File.join(ROOT, "Formula", "crewent.rb")
 
-  def test_public_formula_surface_contains_only_crewent
-    assert_equal [FORMULA], Dir.glob(File.join(ROOT, "Formula", "*.rb")).sort
+  def test_public_formula_surface_contains_only_crewent_and_exact_versioned_siblings
+    paths = Dir.glob(File.join(ROOT, "Formula", "*.rb")).sort
+    paths.each do |path|
+      base = File.basename(path)
+      allowed = base == "crewent.rb" || base.match?(/\Acrewent@(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.rb\z/)
+      assert allowed, "unexpected Formula surface file #{base}"
+    end
+    assert_includes paths, FORMULA
   end
 
   def test_formula_preserves_exact_source_and_bottle_only_policy
