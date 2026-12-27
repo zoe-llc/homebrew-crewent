@@ -1,0 +1,65 @@
+{
+  "version": "0.3.9",
+  "sourceSha": "ceb34f450a9ce36b0768617188be670ec0a7c0e5",
+  "authorizationSha": "ba69b327e131a5399660c69820a2e0525b376fec",
+  "artifactSha256": "a49e1b1e18607a86a1bcf6e60325128276335c2b1517407c342fa47bf0879264",
+  "manifestSha256": "5bed72dc52fb687041fe83e0cda89d0808e8e6683c2fe821287681def4376011",
+  "formulaSha256": "9e3d16b5fd9e767bba414d9a310e994b2b85075e9dd6facef545844b3107ae6c",
+  "qualifiedFormula": "zoe-llc/crewent/crewent@0.3.9",
+  "schema": "crewent.homebrew-versioned-bottle/v1",
+  "candidateHeadSha": "6b0ef7bc244db27878220e0ee0a951e4bb1d629a",
+  "tapRepository": "zoe-llc/homebrew-crewent",
+  "bottleRoot": "https://crewent-homebrew-bottles.kaz-083.workers.dev",
+  "bottles": [
+    {
+      "schema": "crewent.homebrew-versioned-bottle-digest/v1",
+      "status": "PASS",
+      "target": "linux-arm64",
+      "tag": "arm64_linux",
+      "sha256": "659730e2a4597112738ee2ddc49264ce3a003d112662cb68bc6efd7c7fafbc0a",
+      "blobUrl": "https://crewent-homebrew-bottles.kaz-083.workers.dev/crewent%400.3.9-0.3.9.arm64_linux.bottle.tar.gz"
+    },
+    {
+      "schema": "crewent.homebrew-versioned-bottle-digest/v1",
+      "status": "PASS",
+      "target": "linux-x86_64",
+      "tag": "x86_64_linux",
+      "sha256": "8b8cb12e25472c1567ebf0acea7f4512fd5694dcf35518d9a422ded8c9eb95a4",
+      "blobUrl": "https://crewent-homebrew-bottles.kaz-083.workers.dev/crewent%400.3.9-0.3.9.x86_64_linux.bottle.tar.gz"
+    },
+    {
+      "schema": "crewent.homebrew-versioned-bottle-digest/v1",
+      "status": "PASS",
+      "target": "macos-arm64",
+      "tag": "arm64_sequoia",
+      "sha256": "f7c401616c9b096103d43654a4110b099160ca9231fb518dadaf3287067469fe",
+      "blobUrl": "https://crewent-homebrew-bottles.kaz-083.workers.dev/crewent%400.3.9-0.3.9.arm64_sequoia.bottle.tar.gz"
+    }
+  ],
+  "canaries": [
+    {
+      "schema": "crewent.homebrew-versioned-canary-receipt/v1",
+      "status": "PASS",
+      "target": "macos-arm64",
+      "candidateHeadSha": "6b0ef7bc244db27878220e0ee0a951e4bb1d629a",
+      "formulaSha256": "9e3d16b5fd9e767bba414d9a310e994b2b85075e9dd6facef545844b3107ae6c",
+      "sourceSha": "ceb34f450a9ce36b0768617188be670ec0a7c0e5"
+    },
+    {
+      "schema": "crewent.homebrew-versioned-canary-receipt/v1",
+      "status": "PASS",
+      "target": "linux-x86_64",
+      "candidateHeadSha": "6b0ef7bc244db27878220e0ee0a951e4bb1d629a",
+      "formulaSha256": "9e3d16b5fd9e767bba414d9a310e994b2b85075e9dd6facef545844b3107ae6c",
+      "sourceSha": "ceb34f450a9ce36b0768617188be670ec0a7c0e5"
+    },
+    {
+      "schema": "crewent.homebrew-versioned-canary-receipt/v1",
+      "status": "PASS",
+      "target": "linux-arm64",
+      "candidateHeadSha": "6b0ef7bc244db27878220e0ee0a951e4bb1d629a",
+      "formulaSha256": "9e3d16b5fd9e767bba414d9a310e994b2b85075e9dd6facef545844b3107ae6c",
+      "sourceSha": "ceb34f450a9ce36b0768617188be670ec0a7c0e5"
+    }
+  ]
+}
